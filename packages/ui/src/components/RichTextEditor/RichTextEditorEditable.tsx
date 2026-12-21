@@ -39,6 +39,15 @@ const editableClasses =
   'rounded-md outline-none transition-[border-color,box-shadow] duration-[120ms] ' +
   'focus:border-[var(--focus-ring)] focus:shadow-focus';
 
+// The editor tags list blocks with `pt-list-item-*` classes and a `data-list-index`, but draws
+// no marker itself, so without these a list item looks exactly like a paragraph.
+const listClasses =
+  '[&_.pt-list-item]:relative [&_.pt-list-item]:pl-6 ' +
+  '[&_.pt-list-item]:before:absolute [&_.pt-list-item]:before:left-0 ' +
+  '[&_.pt-list-item]:before:w-4 [&_.pt-list-item]:before:text-right ' +
+  "[&_.pt-list-item-bullet]:before:content-['•'] " +
+  "[&_.pt-list-item-number]:before:content-[attr(data-list-index)_'.']";
+
 const renderDecorator: RenderDecoratorFunction = (props) => {
   if (props.value === 'strong') {
     return <strong>{props.children}</strong>;
@@ -124,7 +133,7 @@ export function RichTextEditorEditable({
         <ValueSync value={value} />
         <Toolbar />
         <PortableTextEditable
-          className={editableClasses}
+          className={`${editableClasses} ${listClasses}`}
           hotkeys={{ marks: { 'mod+b': 'strong', 'mod+i': 'em' } }}
           renderStyle={renderStyle}
           renderDecorator={renderDecorator}
