@@ -83,10 +83,14 @@ const descriptionParagraphs = renderBlocks(project.description ?? []);
           ↗ Live site
         </Button>
       )}
-      {project.repository && (
-        <Button variant="tint-neutral" href={project.repository} target="_blank" rel="noopener noreferrer">
-          ★ Repository
-        </Button>
+      {project.privateRepository ? (
+        <Badge tone="neutral">{t('projects.privateRepository')}</Badge>
+      ) : (
+        project.repository && (
+          <Button variant="tint-neutral" href={project.repository} target="_blank" rel="noopener noreferrer">
+            ★ Repository
+          </Button>
+        )
       )}
     </div>
   </article>

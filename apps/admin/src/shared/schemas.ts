@@ -47,7 +47,8 @@ export const projectSchema = z.object({
   }),
   image: sanityImageSchema,
   url: z.string().url(),
-  repository: z.string().url(),
+  repository: z.string().url().or(z.literal('')),
+  privateRepository: z.boolean().optional(),
   description: localeContentSchema,
   technologies: z.array(z.string()),
 });

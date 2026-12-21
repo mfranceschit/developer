@@ -35,6 +35,7 @@ export const ui = {
     'contact.message': 'Message',
     'contact.send': 'Send',
     'projects.view': 'View',
+    'projects.privateRepository': 'Private repository',
     'meta.home.title': 'Marco Franceschi',
     'meta.home.description':
       'A seasoned full-stack developer with expertise in building high-performance web applications.',
@@ -77,6 +78,7 @@ export const ui = {
     'contact.message': 'Mensaje',
     'contact.send': 'Enviar',
     'projects.view': 'Ver',
+    'projects.privateRepository': 'Repositorio privado',
     'meta.home.title': 'Marco Franceschi',
     'meta.home.description':
       'Desarrollador full-stack con experiencia en aplicaciones web de alto rendimiento.',
@@ -118,6 +120,7 @@ export const ui = {
     'contact.message': 'Mensagem',
     'contact.send': 'Enviar',
     'projects.view': 'Ver',
+    'projects.privateRepository': 'Repositório privado',
     'meta.home.title': 'Marco Franceschi',
     'meta.home.description':
       'Desenvolvedor full-stack com expertise em aplicações web de alto desempenho.',

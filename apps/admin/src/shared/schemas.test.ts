@@ -72,6 +72,26 @@ describe('projectSchema', () => {
     expect(projectSchema.parse(project)).toEqual(project);
   });
 
+  it('accepts a private project with no repository URL', () => {
+    const project = {
+      _id: 'proj-2',
+      _type: 'project',
+      name: 'Client work',
+      slug: { _type: 'slug', current: 'client-work' },
+      image: {
+        _type: 'image',
+        asset: { _ref: 'image-abc-100x100-png', _type: 'reference' },
+        alt: 'Screenshot',
+      },
+      url: 'https://example.com',
+      repository: '',
+      privateRepository: true,
+      description: { en: [], es: [], pt: [] },
+      technologies: [],
+    };
+    expect(projectSchema.parse(project)).toEqual(project);
+  });
+
   it('rejects a plain-string slug, which the portfolio cannot read as slug.current', () => {
     const project = {
       _id: 'proj-1',
