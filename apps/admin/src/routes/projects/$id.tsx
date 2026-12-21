@@ -1,6 +1,7 @@
 import {
   Button,
   Card,
+  Checkbox,
   FormField,
   ImageUploader,
   Input,
@@ -11,7 +12,7 @@ import {
 import { zodResolver } from '@hookform/resolvers/zod';
 import { createFileRoute, useNavigate } from '@tanstack/react-router';
 import { useState } from 'react';
-import { Controller, useForm } from 'react-hook-form';
+import { Controller, useForm, useWatch } from 'react-hook-form';
 import { z } from 'zod';
 import {
   useCreateDraft,
@@ -37,17 +38,23 @@ type PortableTextValue = RichTextEditorProps['value'];
 // Form-level shape, distinct from `projectSchema` (shared/schemas.ts): `projectSchema`
 // validates the Sanity document (including `_id`/`_type`), this validates what the user
 // typed into the flat form fields before it's assembled into a document patch.
-const formSchema = z.object({
-  name: z.string().min(1, 'Name is required'),
-  slug: z.string().min(1, 'Slug is required'),
-  url: z.string().url('Must be a valid URL').optional().or(z.literal('')),
-  repository: z.string().url('Must be a valid URL').optional().or(z.literal('')),
-  technologies: z.string(),
-  descriptionEn: z.custom<PortableTextValue>(),
-  descriptionEs: z.custom<PortableTextValue>(),
-  descriptionPt: z.custom<PortableTextValue>(),
-  imageAlt: z.string(),
-});
+const formSchema = z
+  .object({
+    name: z.string().min(1, 'Name is required'),
+    slug: z.string().min(1, 'Slug is required'),
+    url: z.string().url('Must be a valid URL').optional().or(z.literal('')),
+    repository: z.string().url('Must be a valid URL').optional().or(z.literal('')),
+    privateRepository: z.boolean(),
+    technologies: z.string(),
+    descriptionEn: z.custom<PortableTextValue>(),
+    descriptionEs: z.custom<PortableTextValue>(),
+    descriptionPt: z.custom<PortableTextValue>(),
+    imageAlt: z.string(),
+  })
+  .refine((values) => values.privateRepository || Boolean(values.repository), {
+    path: ['repository'],
+    message: 'A public repository needs a URL',
+  });
 
 type ProjectFormValues = z.infer<typeof formSchema>;
 
@@ -57,6 +64,7 @@ function toFormValues(project?: Project | null): ProjectFormValues {
     slug: project?.slug?.current ?? '',
     url: project?.url ?? '',
     repository: project?.repository ?? '',
+    privateRepository: project?.privateRepository ?? false,
     technologies: project?.technologies?.join(', ') ?? '',
     descriptionEn: (project?.description?.en as PortableTextValue | undefined) ?? [],
     descriptionEs: (project?.description?.es as PortableTextValue | undefined) ?? [],
@@ -93,6 +101,7 @@ function ProjectEditPage() {
     resolver: zodResolver(formSchema),
   });
 
+  const privateRepository = useWatch({ control, name: 'privateRepository' });
   const [descLocale, setDescLocale] = useState<'en' | 'es' | 'pt'>('en');
   const saving = createDraft.isPending || patchDraft.isPending;
 
@@ -101,7 +110,8 @@ function ProjectEditPage() {
       name: values.name,
       slug: { _type: 'slug' as const, current: values.slug },
       url: values.url,
-      repository: values.repository,
+      repository: values.privateRepository ? '' : (values.repository ?? ''),
+      privateRepository: values.privateRepository,
       technologies: values.technologies
         .split(',')
         .map((t) => t.trim())
@@ -172,10 +182,25 @@ function ProjectEditPage() {
             <FormField label="URL" error={errors.url?.message}>
               <Input {...register('url')} />
             </FormField>
-            <FormField label="Repository" error={errors.repository?.message}>
-              <Input {...register('repository')} />
+            <FormField
+              label="Repository"
+              required={!privateRepository}
+              error={privateRepository ? undefined : errors.repository?.message}
+            >
+              <Input {...register('repository')} disabled={privateRepository} />
             </FormField>
           </div>
+          <Controller
+            control={control}
+            name="privateRepository"
+            render={({ field }) => (
+              <Checkbox
+                label="Private repository"
+                checked={field.value}
+                onCheckedChange={field.onChange}
+              />
+            )}
+          />
           <FormField label="Technologies" hint="Comma-separated" error={errors.technologies?.message}>
             <Input {...register('technologies')} />
           </FormField>

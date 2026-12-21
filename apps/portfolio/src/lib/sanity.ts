@@ -24,6 +24,7 @@ export interface ProjectDetail {
   image: string;
   url: string;
   repository: string;
+  privateRepository?: boolean;
   description: SanityBlock[];
   technologies: string[];
 }
@@ -81,6 +82,7 @@ export async function getProject(slug: string, locale = 'en'): Promise<ProjectDe
       "slug": slug.current,
       "image": image.asset->url,
       repository,
+      privateRepository,
       url,
       "description": description[$locale],
       technologies
