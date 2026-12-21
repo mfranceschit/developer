@@ -58,7 +58,7 @@ describe('projectSchema', () => {
       _id: 'proj-1',
       _type: 'project',
       name: 'Portfolio',
-      slug: 'portfolio',
+      slug: { _type: 'slug', current: 'portfolio' },
       image: {
         _type: 'image',
         asset: { _ref: 'image-abc-100x100-png', _type: 'reference' },
@@ -70,6 +70,25 @@ describe('projectSchema', () => {
       technologies: ['TypeScript', 'React'],
     };
     expect(projectSchema.parse(project)).toEqual(project);
+  });
+
+  it('rejects a plain-string slug, which the portfolio cannot read as slug.current', () => {
+    const project = {
+      _id: 'proj-1',
+      _type: 'project',
+      name: 'Portfolio',
+      slug: 'portfolio',
+      image: {
+        _type: 'image',
+        asset: { _ref: 'image-abc-100x100-png', _type: 'reference' },
+        alt: 'Screenshot',
+      },
+      url: 'https://example.com',
+      repository: 'https://github.com/example/example',
+      description: { en: [], es: [], pt: [] },
+      technologies: [],
+    };
+    expect(projectSchema.safeParse(project).success).toBe(false);
   });
 });
 

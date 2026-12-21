@@ -54,7 +54,7 @@ type ProjectFormValues = z.infer<typeof formSchema>;
 function toFormValues(project?: Project | null): ProjectFormValues {
   return {
     name: project?.name ?? '',
-    slug: project?.slug ?? '',
+    slug: project?.slug?.current ?? '',
     url: project?.url ?? '',
     repository: project?.repository ?? '',
     technologies: project?.technologies?.join(', ') ?? '',
@@ -99,7 +99,7 @@ function ProjectEditPage() {
   async function onSubmit(values: ProjectFormValues) {
     const doc = {
       name: values.name,
-      slug: values.slug,
+      slug: { _type: 'slug' as const, current: values.slug },
       url: values.url,
       repository: values.repository,
       technologies: values.technologies

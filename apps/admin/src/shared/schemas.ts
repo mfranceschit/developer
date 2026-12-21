@@ -41,7 +41,10 @@ export const projectSchema = z.object({
   _id: z.string(),
   _type: z.literal('project'),
   name: z.string(),
-  slug: z.string(),
+  slug: z.object({
+    _type: z.literal('slug'),
+    current: z.string(),
+  }),
   image: sanityImageSchema,
   url: z.string().url(),
   repository: z.string().url(),
