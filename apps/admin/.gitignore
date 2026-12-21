@@ -4,3 +4,4 @@
 dist/
 routeTree.gen.ts
 .env
+.dev.vars
