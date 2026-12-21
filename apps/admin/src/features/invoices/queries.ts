@@ -50,8 +50,8 @@ export function usePatchInvoice() {
 export function useMarkInvoiceStatus() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ id, status }: { id: string; status: 'sent' | 'paid' }) =>
-      markInvoiceStatusFn({ data: { id, status } }) as Promise<Invoice>,
+    mutationFn: ({ id, status, pdf }: { id: string; status: 'sent' | 'paid'; pdf?: string }) =>
+      markInvoiceStatusFn({ data: { id, status, pdf } }) as Promise<Invoice>,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['invoices'] });
     },

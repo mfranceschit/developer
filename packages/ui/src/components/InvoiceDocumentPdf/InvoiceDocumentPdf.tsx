@@ -11,19 +11,21 @@ import {
   View,
 } from '@react-pdf/renderer';
 
+import interBold from '../../../assets/fonts/Inter-Bold.ttf?url';
+import interRegular from '../../../assets/fonts/Inter-Regular.ttf?url';
+import interSemiBold from '../../../assets/fonts/Inter-SemiBold.ttf?url';
 import { colors } from '../../tokens/colors';
 import type { InvoiceDocumentProps, InvoicePartyInfo } from '../InvoiceDocument/InvoiceDocument';
 
-// `URL` is a web-standard global (unlike `node:url`), so this stays safe if the module
-// is pulled into a browser bundle via the barrel export — only Node ever calls Font.register.
-const fontDir = new URL('../../../assets/fonts/', import.meta.url).pathname;
-
+// The PDF is rendered in the browser (workerd forbids the layout engine's dynamic WASM
+// compilation), so fonts must be bundler-emitted URLs that `fetch` can resolve at render time —
+// a filesystem path would only ever have worked under Node.
 Font.register({
   family: 'Inter',
   fonts: [
-    { src: `${fontDir}Inter-Regular.ttf`, fontWeight: 400 },
-    { src: `${fontDir}Inter-SemiBold.ttf`, fontWeight: 600 },
-    { src: `${fontDir}Inter-Bold.ttf`, fontWeight: 700 },
+    { src: interRegular, fontWeight: 400 },
+    { src: interSemiBold, fontWeight: 600 },
+    { src: interBold, fontWeight: 700 },
   ],
 });
 

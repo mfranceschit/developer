@@ -1,7 +1,7 @@
+import { Buffer } from 'node:buffer';
 import { randomUUID } from 'node:crypto';
 import type { Invoice } from '@/shared/types';
 import { formatInvoiceNumber } from '@/shared/lib/format';
-import { renderInvoicePdf } from '../pdf/renderInvoicePdf';
 import { draftSanityClient } from './client';
 import { uploadFileAsset } from './upload';
 
@@ -46,9 +46,11 @@ export async function deleteInvoice(id: string): Promise<void> {
   await draftSanityClient.delete(id);
 }
 
+// `pdfBase64` is rendered by the caller in the browser — see features/invoices/renderInvoicePdf.
 export async function markInvoiceStatus(
   id: string,
   status: 'sent' | 'paid',
+  pdfBase64?: string,
 ): Promise<Invoice> {
   const invoice = await getInvoice(id);
   if (!invoice) {
@@ -56,7 +58,10 @@ export async function markInvoiceStatus(
   }
   const patch: Partial<Invoice> = { status };
   if (invoice.status === 'draft' && !invoice.pdf) {
-    const buffer = await renderInvoicePdf(invoice);
+    if (!pdfBase64) {
+      throw new Error(`Missing rendered PDF for invoice leaving draft: ${id}`);
+    }
+    const buffer = Buffer.from(pdfBase64, 'base64');
     const asset = await uploadFileAsset(buffer, `${formatInvoiceNumber(invoice)}.pdf`);
     patch.pdf = { _type: 'file', asset };
   }
