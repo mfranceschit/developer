@@ -21,6 +21,7 @@ import {
   useMarkInvoiceStatus,
   usePatchInvoice,
 } from '@/features/invoices/queries';
+import { renderInvoicePdfBase64 } from '@/features/invoices/renderInvoicePdf';
 import { formatInvoiceNumber } from '@/shared/lib/format';
 import { calculateInvoiceTotals } from '@/shared/lib/invoiceTotals';
 import { sanityFileUrl } from '@/shared/lib/sanityFile';
@@ -158,8 +159,12 @@ function InvoiceEditPage() {
   }
 
   async function markAs(status: 'sent' | 'paid') {
-    if (isNew) return;
-    await markInvoiceStatus.mutateAsync({ id, status });
+    if (isNew || !invoice) return;
+    const pdf =
+      invoice.status === 'draft' && !invoice.pdf
+        ? await renderInvoicePdfBase64(invoice)
+        : undefined;
+    await markInvoiceStatus.mutateAsync({ id, status, pdf });
   }
 
   return (

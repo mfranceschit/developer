@@ -9,6 +9,7 @@ vi.mock('@/server/functions/invoices', () => ({
   getInvoiceFn: vi.fn(async () => ({ _id: 'inv-a', invoiceNumber: 'INV-1' })),
   createInvoiceFn: vi.fn(async () => ({ _id: 'inv-b', invoiceNumber: 'INV-2' })),
   patchInvoiceFn: vi.fn(async () => ({ _id: 'inv-a', invoiceNumber: 'INV-1-updated' })),
+  markInvoiceStatusFn: vi.fn(async () => ({ _id: 'inv-a', status: 'sent' })),
   deleteInvoiceFn: vi.fn(async () => undefined),
 }));
 
@@ -22,6 +23,7 @@ import {
   deleteInvoiceFn,
   getInvoiceFn,
   listInvoicesFn,
+  markInvoiceStatusFn,
   patchInvoiceFn,
 } from '@/server/functions/invoices';
 import { getBusinessProfileFn, upsertBusinessProfileFn } from '@/server/functions/businessProfile';
@@ -31,6 +33,7 @@ import {
   useDeleteInvoice,
   useInvoice,
   useInvoiceList,
+  useMarkInvoiceStatus,
   usePatchInvoice,
   useUpsertBusinessProfile,
 } from './queries';
@@ -77,6 +80,26 @@ describe('usePatchInvoice', () => {
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
     expect(patchInvoiceFn).toHaveBeenCalledWith({
       data: { id: 'inv-a', patch: { invoiceNumber: 'INV-1-updated' } },
+    });
+  });
+});
+
+describe('useMarkInvoiceStatus', () => {
+  it('forwards the rendered PDF when leaving draft', async () => {
+    const { result } = renderHook(() => useMarkInvoiceStatus(), { wrapper });
+    result.current.mutate({ id: 'inv-a', status: 'sent', pdf: 'JVBERi0=' });
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+    expect(markInvoiceStatusFn).toHaveBeenCalledWith({
+      data: { id: 'inv-a', status: 'sent', pdf: 'JVBERi0=' },
+    });
+  });
+
+  it('omits the PDF when the invoice already has one', async () => {
+    const { result } = renderHook(() => useMarkInvoiceStatus(), { wrapper });
+    result.current.mutate({ id: 'inv-a', status: 'paid' });
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+    expect(markInvoiceStatusFn).toHaveBeenCalledWith({
+      data: { id: 'inv-a', status: 'paid', pdf: undefined },
     });
   });
 });

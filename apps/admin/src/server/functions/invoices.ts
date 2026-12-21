@@ -30,5 +30,11 @@ export const deleteInvoiceFn = createServerFn({ method: 'POST' })
   .handler(async ({ data }) => deleteInvoice(data.id));
 
 export const markInvoiceStatusFn = createServerFn({ method: 'POST', strict: { output: false } })
-  .validator(z.object({ id: z.string(), status: z.enum(['sent', 'paid']) }))
-  .handler(async ({ data }) => markInvoiceStatus(data.id, data.status));
+  .validator(
+    z.object({
+      id: z.string(),
+      status: z.enum(['sent', 'paid']),
+      pdf: z.string().optional(),
+    }),
+  )
+  .handler(async ({ data }) => markInvoiceStatus(data.id, data.status, data.pdf));

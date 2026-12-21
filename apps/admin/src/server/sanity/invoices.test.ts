@@ -13,10 +13,6 @@ vi.mock('./upload', () => ({
   uploadFileAsset: vi.fn(async () => ({ _ref: 'file-abc-pdf', _type: 'reference' })),
 }));
 
-vi.mock('../pdf/renderInvoicePdf', () => ({
-  renderInvoicePdf: vi.fn(async () => Buffer.from('%PDF-fake')),
-}));
-
 import { draftSanityClient } from './client';
 import {
   createInvoice,
@@ -27,7 +23,6 @@ import {
   nextInvoiceSeq,
   patchInvoice,
 } from './invoices';
-import { renderInvoicePdf } from '../pdf/renderInvoicePdf';
 import { uploadFileAsset } from './upload';
 
 const fetchMock = vi.mocked(draftSanityClient.fetch) as unknown as ReturnType<
@@ -135,14 +130,15 @@ describe('markInvoiceStatus', () => {
     totals: { subtotal: 0, vat: 0, total: 0 },
   };
 
-  it('renders + uploads a PDF and patches status when leaving draft', async () => {
+  const pdfBase64 = Buffer.from('%PDF-fake').toString('base64');
+
+  it('uploads the supplied PDF and patches status when leaving draft', async () => {
     fetchMock.mockResolvedValueOnce([draftInvoice]);
     const { setMock } = mockPatch();
 
-    await markInvoiceStatus('inv-1', 'sent');
+    await markInvoiceStatus('inv-1', 'sent', pdfBase64);
 
-    expect(renderInvoicePdf).toHaveBeenCalledOnce();
-    expect(uploadFileAsset).toHaveBeenCalledWith(expect.any(Buffer), 'INV-2026-007.pdf');
+    expect(uploadFileAsset).toHaveBeenCalledWith(Buffer.from('%PDF-fake'), 'INV-2026-007.pdf');
     expect(setMock).toHaveBeenCalledWith({
       status: 'sent',
       pdf: { _type: 'file', asset: { _ref: 'file-abc-pdf', _type: 'reference' } },
@@ -155,16 +151,25 @@ describe('markInvoiceStatus', () => {
 
     await markInvoiceStatus('inv-1', 'paid');
 
-    expect(renderInvoicePdf).not.toHaveBeenCalled();
     expect(uploadFileAsset).not.toHaveBeenCalled();
     expect(setMock).toHaveBeenCalledWith({ status: 'paid' });
   });
 
-  it('does not patch when PDF generation fails', async () => {
+  it('does not patch when a draft leaves draft without a rendered PDF', async () => {
     fetchMock.mockResolvedValueOnce([draftInvoice]);
-    vi.mocked(renderInvoicePdf).mockRejectedValueOnce(new Error('render boom'));
 
-    await expect(markInvoiceStatus('inv-1', 'sent')).rejects.toThrow('render boom');
+    await expect(markInvoiceStatus('inv-1', 'sent')).rejects.toThrow(
+      'Missing rendered PDF for invoice leaving draft: inv-1',
+    );
+    expect(uploadFileAsset).not.toHaveBeenCalled();
+    expect(draftSanityClient.patch).not.toHaveBeenCalled();
+  });
+
+  it('does not patch when the upload fails', async () => {
+    fetchMock.mockResolvedValueOnce([draftInvoice]);
+    vi.mocked(uploadFileAsset).mockRejectedValueOnce(new Error('upload boom'));
+
+    await expect(markInvoiceStatus('inv-1', 'sent', pdfBase64)).rejects.toThrow('upload boom');
     expect(draftSanityClient.patch).not.toHaveBeenCalled();
   });
 });
