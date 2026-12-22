@@ -110,6 +110,7 @@ function ProjectEditPage() {
 
   const privateRepository = useWatch({ control, name: 'privateRepository' });
   const saving = createDraft.isPending || patchDraft.isPending;
+  const asset = uploadedAsset ?? project?.image?.asset;
 
   async function onSubmit(values: ProjectFormValues) {
     const doc = {
@@ -129,11 +130,7 @@ function ProjectEditPage() {
         es: values.descriptionEs,
         pt: values.descriptionPt,
       },
-      image: {
-        _type: 'image' as const,
-        asset: uploadedAsset ?? project?.image?.asset ?? { _ref: '', _type: 'reference' as const },
-        alt: values.imageAlt,
-      },
+      ...(asset?._ref ? { image: { _type: 'image' as const, asset, alt: values.imageAlt } } : {}),
     };
 
     if (isNew) {
