@@ -41,7 +41,7 @@ describe('buildDashboard', () => {
     ]);
     expect(data.counts).toEqual({
       projects: 2,
-      experience: 1,
+      experiences: 1,
       products: 1,
       certifications: 1,
       degrees: 1,

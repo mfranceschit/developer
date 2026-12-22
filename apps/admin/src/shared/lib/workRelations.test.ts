@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { WeakReference } from '@/shared/types';
-import { availableChildren, buildWorkRelations, toWeakRef } from './workRelations';
+import { availableChildren, buildWorkRelations, countExisting, toWeakRef } from './workRelations';
 
 const ref = (id: string): WeakReference => ({
   _type: 'reference',
@@ -65,5 +65,16 @@ describe('availableChildren', () => {
     const owners = new Map([['p1', { id: 'prod2' }]]);
     const result = availableChildren([{ _id: 'p1' }, { _id: 'p2' }], owners, undefined, []);
     expect(result.map((c) => c._id)).toEqual(['p2']);
+  });
+});
+
+describe('countExisting', () => {
+  it('counts only links whose target still exists', () => {
+    const existing = new Set(['a', 'b']);
+    expect(countExisting([ref('a'), ref('gone'), ref('b')], existing)).toBe(2);
+  });
+
+  it('returns 0 when there are no links', () => {
+    expect(countExisting(undefined, new Set(['a']))).toBe(0);
   });
 });

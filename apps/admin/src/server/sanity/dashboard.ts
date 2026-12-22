@@ -11,7 +11,7 @@ export async function getDashboard(): Promise<DashboardData> {
       listDocuments<{ _id: string; name: string }>('client'),
       listDocuments<{ _id: string }>('experience'),
       listDocuments<{ _id: string }>('product'),
-        listInvoices(),
+      listInvoices(),
     ]);
   return buildDashboard({
     projects,

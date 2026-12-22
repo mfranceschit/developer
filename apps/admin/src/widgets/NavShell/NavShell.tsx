@@ -5,7 +5,7 @@ import { useDashboard } from '@/features/dashboard/queries';
 
 type CountKey =
   | 'projects'
-  | 'experience'
+  | 'experiences'
   | 'products'
   | 'certifications'
   | 'degrees'
@@ -27,7 +27,7 @@ const NAV_GROUPS: NavGroup[] = [
   {
     label: 'Work',
     links: [
-      { to: '/experience', label: 'Experience', countKey: 'experience' },
+      { to: '/experience', label: 'Experience', countKey: 'experiences' },
       { to: '/products', label: 'Products', countKey: 'products' },
       { to: '/projects', label: 'Projects', countKey: 'projects' },
     ],

@@ -1,7 +1,9 @@
 import { Input, Select } from '@mfranceschit/ui';
-import type { ReactNode } from 'react';
+import { type ReactNode, useEffect, useRef, useState } from 'react';
 
 type Option = { value: string; label: string };
+
+const SEARCH_DELAY_MS = 300;
 
 export function ListFilterBar({
   search,
@@ -16,14 +18,29 @@ export function ListFilterBar({
   sort: { value: string; options: Option[]; onChange: (value: string) => void };
   children?: ReactNode;
 }) {
+  const [text, setText] = useState(search);
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+
+  useEffect(() => {
+    setText(search);
+  }, [search]);
+
+  useEffect(() => () => clearTimeout(timer.current), []);
+
+  const handleChange = (value: string) => {
+    setText(value);
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => onSearchChange(value), SEARCH_DELAY_MS);
+  };
+
   return (
     <div className="flex flex-wrap items-center gap-3">
       <Input
         className="min-w-[220px] flex-1"
-        value={search}
+        value={text}
         placeholder={searchPlaceholder}
         aria-label="Search"
-        onChange={(event) => onSearchChange(event.target.value)}
+        onChange={(event) => handleChange(event.target.value)}
       />
       {children}
       <Select<Option>
