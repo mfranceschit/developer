@@ -59,7 +59,7 @@ pnpm test         # vitest run
 - **Two clients** in `server/sanity/client.ts`: `sanityClient` (published, no token) and
   `draftSanityClient` (raw perspective + write token). Both read secrets from **`process.env`,
   NOT `import.meta.env`** — Vite replaces non-`VITE_` server vars with `void 0` in SSR chunks.
-- `server/sanity/ids.ts` holds the shared `toDraftId`/`toPublishedId` helpers — reuse them,
+- `shared/lib/ids.ts` holds the shared `toDraftId`/`toPublishedId` helpers (server and browser) — reuse them,
   don't reinline the `drafts.` prefix logic.
 
 ## Data model & document shapes

@@ -4,11 +4,14 @@ import {
   certificationSchema,
   clientSchema,
   degreeSchema,
+  experienceSchema,
   invoiceSchema,
   localeContentSchema,
   localeStringSchema,
+  productSchema,
   projectSchema,
   sanityImageSchema,
+  weakReferenceSchema,
 } from './schemas';
 
 describe('localeStringSchema', () => {
@@ -248,5 +251,97 @@ describe('invoiceSchema', () => {
       totals: { subtotal: 0, vat: 0, total: 0 },
     };
     expect(() => invoiceSchema.parse(invoice)).toThrow();
+  });
+});
+
+const projectFixture = {
+  _id: 'proj-3',
+  _type: 'project',
+  name: 'Backend',
+  slug: { _type: 'slug', current: 'backend' },
+  image: {
+    _type: 'image',
+    asset: { _ref: 'image-abc-100x100-png', _type: 'reference' },
+    alt: 'Diagram',
+  },
+  url: 'https://example.com',
+  repository: '',
+  description: { en: [], es: [], pt: [] },
+  technologies: ['Python'],
+};
+
+describe('projectSchema kinds', () => {
+  it('accepts a project without kinds', () => {
+    expect(projectSchema.parse(projectFixture)).toEqual(projectFixture);
+  });
+
+  it('accepts several kinds', () => {
+    const project = { ...projectFixture, kinds: ['code', 'infrastructure'] };
+    expect(projectSchema.parse(project).kinds).toEqual(['code', 'infrastructure']);
+  });
+
+  it('rejects an unknown kind', () => {
+    expect(() => projectSchema.parse({ ...projectFixture, kinds: ['design'] })).toThrow();
+  });
+});
+
+const ref = (id: string) => ({ _type: 'reference', _ref: id, _weak: true, _key: `k-${id}` });
+
+describe('weakReferenceSchema', () => {
+  it('rejects a strong reference', () => {
+    expect(() => weakReferenceSchema.parse({ ...ref('a'), _weak: false })).toThrow();
+  });
+
+  it('rejects an empty _ref', () => {
+    expect(() => weakReferenceSchema.parse(ref(''))).toThrow();
+  });
+});
+
+const experienceFixture = {
+  _id: 'exp-1',
+  _type: 'experience',
+  company: 'DevAccelerator',
+  companyUrl: 'https://web.devaccelerator.app/',
+  role: { en: 'Fractional CTO', es: 'CTO fraccional', pt: 'CTO fracionado' },
+  startDate: '2026-05-01',
+  endDate: '2026-12-01',
+  summary: { en: [], es: [], pt: [] },
+  highlights: [{ _key: 'h1', en: 'Ran every release', es: '', pt: '' }],
+  products: [ref('prod-1')],
+};
+
+describe('experienceSchema', () => {
+  it('accepts a full experience', () => {
+    expect(experienceSchema.parse(experienceFixture)).toEqual(experienceFixture);
+  });
+
+  it('defaults highlights and products to empty lists', () => {
+    const { highlights: _h, products: _p, ...rest } = experienceFixture;
+    const parsed = experienceSchema.parse(rest);
+    expect(parsed.highlights).toEqual([]);
+    expect(parsed.products).toEqual([]);
+  });
+
+  it('rejects a month-only start date', () => {
+    expect(() => experienceSchema.parse({ ...experienceFixture, startDate: '2026-05' })).toThrow();
+  });
+
+  it('rejects a missing company', () => {
+    const { company: _c, ...rest } = experienceFixture;
+    expect(() => experienceSchema.parse(rest)).toThrow();
+  });
+});
+
+describe('productSchema', () => {
+  it('accepts a product without client, url or image', () => {
+    const product = {
+      _id: 'prod-1',
+      _type: 'product',
+      name: 'Client Portal',
+      slug: { _type: 'slug', current: 'client-portal' },
+      summary: { en: [], es: [], pt: [] },
+      projects: [ref('p1'), ref('p2')],
+    };
+    expect(productSchema.parse(product)).toEqual(product);
   });
 });
