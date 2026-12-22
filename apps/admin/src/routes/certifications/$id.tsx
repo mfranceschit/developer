@@ -89,6 +89,7 @@ function CertificationEditPage() {
 
   const [issuedLocale, setIssuedLocale] = useState<'en' | 'es' | 'pt'>('en');
   const saving = createDraft.isPending || patchDraft.isPending;
+  const asset = uploadedAsset ?? certification?.image?.asset;
   const issuedValues = { en: issuedEn, es: issuedEs, pt: issuedPt };
   const issuedFields = { en: 'issuedEn', es: 'issuedEs', pt: 'issuedPt' } as const;
 
@@ -98,12 +99,7 @@ function CertificationEditPage() {
       date: values.date,
       url: values.url,
       issued: { en: values.issuedEn, es: values.issuedEs, pt: values.issuedPt },
-      image: {
-        _type: 'image' as const,
-        asset: uploadedAsset ??
-          certification?.image?.asset ?? { _ref: '', _type: 'reference' as const },
-        alt: values.imageAlt,
-      },
+      ...(asset?._ref ? { image: { _type: 'image' as const, asset, alt: values.imageAlt } } : {}),
     };
 
     if (isNew) {
