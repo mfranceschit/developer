@@ -7,6 +7,9 @@ export { Badge } from './Badge/Badge';
 export type { BannerProps, BannerTone } from './Banner/Banner';
 export { Banner } from './Banner/Banner';
 
+export type { BreadcrumbItem, BreadcrumbsProps } from './Breadcrumbs/Breadcrumbs';
+export { Breadcrumbs } from './Breadcrumbs/Breadcrumbs';
+
 export type { ButtonProps, ButtonSize, ButtonVariant } from './Button/Button';
 export { Button } from './Button/Button';
 
@@ -24,6 +27,9 @@ export { DatePicker } from './DatePicker/DatePicker';
 
 export type { DialogProps } from './Dialog/Dialog';
 export { Dialog } from './Dialog/Dialog';
+
+export type { FilterChipOption, FilterChipsProps } from './FilterChips/FilterChips';
+export { FilterChips } from './FilterChips/FilterChips';
 
 export type { FormFieldProps } from './FormField/FormField';
 export { FormField } from './FormField/FormField';
