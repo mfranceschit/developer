@@ -53,6 +53,8 @@ export { MobileNav } from './MobileNav/MobileNav';
 
 export type { NumberInputProps } from './NumberInput/NumberInput';
 export { NumberInput } from './NumberInput/NumberInput';
+export type { OrderedListProps } from './OrderedList/OrderedList';
+export { OrderedList } from './OrderedList/OrderedList';
 
 export type { RichTextEditorProps } from './RichTextEditor/RichTextEditor';
 export { RichTextEditor } from './RichTextEditor/RichTextEditor';
