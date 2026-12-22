@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { FormField } from '../FormField';
 import { Checkbox } from './Checkbox';
 
 const meta: Meta<typeof Checkbox> = {
@@ -22,4 +23,16 @@ export const Checked: Story = {
 
 export const Disabled: Story = {
   args: { defaultChecked: false, disabled: true },
+};
+
+export const GroupInFormField: Story = {
+  render: () => (
+    <FormField label="Kinds">
+      <div className="flex flex-wrap gap-x-5 gap-y-2">
+        <Checkbox label="Code" defaultChecked />
+        <Checkbox label="Infrastructure" />
+        <Checkbox label="Data" />
+      </div>
+    </FormField>
+  ),
 };
