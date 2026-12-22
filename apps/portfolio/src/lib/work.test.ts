@@ -9,6 +9,7 @@ import {
   matchesKind,
   productThumbnail,
   pruneWork,
+  requireWork,
   stackPreview,
   type WorkProduct,
   type WorkProject,
@@ -129,5 +130,16 @@ describe('matchesKind', () => {
   it('matches every kind for all', () => {
     expect(matchesKind(['code'], 'all')).toBe(true);
     expect(matchesKind(['code'], 'data')).toBe(false);
+  });
+});
+
+describe('requireWork', () => {
+  it('refuses to build an empty projects index', () => {
+    expect(() => requireWork([])).toThrow(/No published work/);
+  });
+
+  it('returns the work when there is some', () => {
+    const work = pruneWork([exp('SAGA', [prod('cyber', [proj('app')])])] as never);
+    expect(requireWork(work)).toBe(work);
   });
 });

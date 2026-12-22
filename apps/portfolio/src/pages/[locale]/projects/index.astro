@@ -11,6 +11,7 @@ import {
   hasProductPage,
   kindCounts,
   productThumbnail,
+  requireWork,
   stackPreview,
   type WorkProduct,
 } from '@/lib/work';
@@ -22,7 +23,7 @@ export function getStaticPaths() {
 const { locale } = Astro.params as { locale: Locale };
 const t = useTranslations(locale);
 const tp = useTranslatedPath(locale);
-const work = await getWork(locale);
+const work = requireWork(await getWork(locale));
 
 const kindLabel = (kind: string) => t(`kind.${kind}` as Parameters<typeof t>[0]);
 const kindsText = (kinds: string[]) => kinds.map(kindLabel).join(' · ');
