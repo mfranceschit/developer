@@ -1,5 +1,5 @@
 import { Checkbox as ArkCheckbox } from '@ark-ui/react';
-import type { ReactNode } from 'react';
+import { type ReactNode, useId } from 'react';
 
 export type CheckboxProps = {
   checked?: boolean;
@@ -25,8 +25,13 @@ export function Checkbox({
   label,
   className = '',
 }: CheckboxProps) {
+  const id = useId();
+
+  // Ark gives every checkbox inside a Field the field's control id, so a group of
+  // checkboxes in one FormField would share an id and every label would toggle the first.
   return (
     <ArkCheckbox.Root
+      ids={{ hiddenInput: `${id}:input`, label: `${id}:label` }}
       checked={checked}
       defaultChecked={defaultChecked}
       onCheckedChange={(details) => onCheckedChange?.(details.checked === true)}
