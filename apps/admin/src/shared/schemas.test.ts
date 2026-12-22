@@ -366,3 +366,34 @@ describe('cleared optional fields', () => {
     expect(productSchema.parse(product).url).toBe('');
   });
 });
+
+describe('tagline', () => {
+  const productFixture = {
+    _id: 'prod-3',
+    _type: 'product',
+    name: 'Cyber',
+    slug: { _type: 'slug', current: 'cyber' },
+    summary: { en: [], es: [], pt: [] },
+    projects: [],
+  };
+
+  it('accepts a project with a tagline', () => {
+    const tagline = {
+      en: 'A shared library.',
+      es: 'Una librería compartida.',
+      pt: 'Uma biblioteca compartilhada.',
+    };
+    expect(projectSchema.parse({ ...projectFixture, tagline }).tagline).toEqual(tagline);
+  });
+
+  it('accepts a product with a tagline', () => {
+    const tagline = { en: 'The platform behind Cyber Day.', es: '', pt: '' };
+    expect(productSchema.parse({ ...productFixture, tagline }).tagline?.en).toBe(
+      'The platform behind Cyber Day.',
+    );
+  });
+
+  it('keeps tagline optional', () => {
+    expect(projectSchema.parse(projectFixture).tagline).toBeUndefined();
+  });
+});

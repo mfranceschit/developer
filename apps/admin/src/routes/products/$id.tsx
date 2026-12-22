@@ -12,6 +12,7 @@ import {
   usePublish,
 } from '@/features/content/queries';
 import { LocaleRichTextCard, type PortableTextValue } from '@/features/work/LocaleRichTextCard';
+import { TaglineField, taglineFormSchema, toTaglineValue } from '@/features/work/TaglineField';
 import { useWorkRelations } from '@/features/work/useWorkRelations';
 import { uploadImageAssetFn } from '@/server/functions/upload';
 import { toPublishedId } from '@/shared/lib/ids';
@@ -33,6 +34,7 @@ const formSchema = z.object({
   slug: z.string().min(1, 'Slug is required'),
   client: z.string(),
   url: z.string().url('Must be a valid URL').or(z.literal('')),
+    tagline: taglineFormSchema,
   imageAlt: z.string(),
   summaryEn: z.custom<PortableTextValue>(),
   summaryEs: z.custom<PortableTextValue>(),
@@ -48,6 +50,7 @@ function toFormValues(product?: Product | null): ProductFormValues {
     slug: product?.slug?.current ?? '',
     client: product?.client ?? '',
     url: product?.url ?? '',
+    tagline: toTaglineValue(product?.tagline),
     imageAlt: product?.image?.alt ?? '',
     summaryEn: (product?.summary?.en as PortableTextValue | undefined) ?? [],
     summaryEs: (product?.summary?.es as PortableTextValue | undefined) ?? [],
@@ -94,6 +97,7 @@ function ProductEditPage() {
       slug: { _type: 'slug' as const, current: values.slug },
       client: values.client,
       url: values.url,
+      tagline: values.tagline,
       summary: { en: values.summaryEn, es: values.summaryEs, pt: values.summaryPt },
       projects: values.projects,
       ...(asset?._ref ? { image: { _type: 'image' as const, asset, alt: values.imageAlt } } : {}),
@@ -163,6 +167,7 @@ function ProductEditPage() {
               <Input {...register('url')} />
             </FormField>
           </div>
+          <TaglineField control={control} />
         </Card>
 
         <Card padding="24px" className="flex flex-col gap-4">
