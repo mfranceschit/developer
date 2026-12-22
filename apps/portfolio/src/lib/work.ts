@@ -147,3 +147,11 @@ export function findProjectContext(
 export function matchesKind(kinds: string[], kind: string): boolean {
   return kind === ALL_KINDS || kinds.includes(kind);
 }
+
+// An empty index would ship a blank /projects/ page; fail the build instead (spec anti-goal).
+export function requireWork(work: WorkExperience[]): WorkExperience[] {
+  if (work.length === 0) {
+    throw new Error('No published work: refusing to build an empty projects index');
+  }
+  return work;
+}
