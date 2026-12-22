@@ -20,6 +20,7 @@ import {
 } from '@/features/content/queries';
 import { KindsField } from '@/features/work/KindsField';
 import { LocaleRichTextCard, type PortableTextValue } from '@/features/work/LocaleRichTextCard';
+import { TaglineField, taglineFormSchema, toTaglineValue } from '@/features/work/TaglineField';
 import { useWorkRelations } from '@/features/work/useWorkRelations';
 import { uploadImageAssetFn } from '@/server/functions/upload';
 import { toPublishedId } from '@/shared/lib/ids';
@@ -46,6 +47,7 @@ const formSchema = z
     privateRepository: z.boolean(),
     technologies: z.string(),
     kinds: z.array(projectKindSchema),
+    tagline: taglineFormSchema,
     descriptionEn: z.custom<PortableTextValue>(),
     descriptionEs: z.custom<PortableTextValue>(),
     descriptionPt: z.custom<PortableTextValue>(),
@@ -67,6 +69,7 @@ function toFormValues(project?: Project | null): ProjectFormValues {
     privateRepository: project?.privateRepository ?? false,
     technologies: project?.technologies?.join(', ') ?? '',
     kinds: project?.kinds ?? [],
+    tagline: toTaglineValue(project?.tagline),
     descriptionEn: (project?.description?.en as PortableTextValue | undefined) ?? [],
     descriptionEs: (project?.description?.es as PortableTextValue | undefined) ?? [],
     descriptionPt: (project?.description?.pt as PortableTextValue | undefined) ?? [],
@@ -120,6 +123,7 @@ function ProjectEditPage() {
         .map((t) => t.trim())
         .filter(Boolean),
       kinds: values.kinds,
+      tagline: values.tagline,
       description: {
         en: values.descriptionEn,
         es: values.descriptionEs,
@@ -211,6 +215,7 @@ function ProjectEditPage() {
               />
             )}
           />
+          <TaglineField control={control} />
           <FormField
             label="Technologies & tools"
             hint="Comma-separated"

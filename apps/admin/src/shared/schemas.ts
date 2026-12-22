@@ -95,6 +95,7 @@ export const productSchema = z.object({
   client: z.string().optional(),
   url: z.string().url().or(z.literal('')).optional(),
   image: sanityImageSchema.optional(),
+  tagline: localeStringSchema.optional(),
   summary: localeContentSchema,
   projects: z.array(weakReferenceSchema).default([]),
 });
@@ -111,6 +112,7 @@ export const projectSchema = z.object({
   description: localeContentSchema,
   technologies: z.array(z.string()),
   kinds: z.array(projectKindSchema).optional(),
+  tagline: localeStringSchema.optional(),
 });
 
 export const certificationSchema = z.object({
