@@ -81,6 +81,7 @@ function DegreeEditPage() {
 
   const [locale, setLocale] = useState<'en' | 'es' | 'pt'>('en');
   const saving = createDraft.isPending || patchDraft.isPending;
+  const asset = uploadedAsset ?? degree?.image?.asset;
   const nameValues = { en: nameEn, es: nameEs, pt: namePt };
   const nameFields = { en: 'nameEn', es: 'nameEs', pt: 'namePt' } as const;
   const issuedValues = { en: issuedEn, es: issuedEs, pt: issuedPt };
@@ -90,11 +91,7 @@ function DegreeEditPage() {
     const doc = {
       name: { en: values.nameEn, es: values.nameEs, pt: values.namePt },
       issued: { en: values.issuedEn, es: values.issuedEs, pt: values.issuedPt },
-      image: {
-        _type: 'image' as const,
-        asset: uploadedAsset ?? degree?.image?.asset ?? { _ref: '', _type: 'reference' as const },
-        alt: values.imageAlt,
-      },
+      ...(asset?._ref ? { image: { _type: 'image' as const, asset, alt: values.imageAlt } } : {}),
     };
 
     if (isNew) {
