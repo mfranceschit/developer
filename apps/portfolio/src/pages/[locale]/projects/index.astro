@@ -1,9 +1,19 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import { Card, Badge } from '@mfranceschit/ui';
+import { FilterChips, ProductPanel, ProductRow, ProjectRow, WorkChapter } from '@mfranceschit/ui';
+import KindFilter from '@/components/islands/KindFilter.svelte';
 import { useTranslations, useTranslatedPath, getStaticLocalePaths } from '@/i18n/utils';
 import type { Locale } from '@/i18n/utils';
-import { getProjects } from '@/lib/sanity';
+import { getWork, renderBlocks } from '@/lib/sanity';
+import {
+  ALL_KINDS,
+  formatPeriod,
+  hasProductPage,
+  kindCounts,
+  productThumbnail,
+  stackPreview,
+  type WorkProduct,
+} from '@/lib/work';
 
 export function getStaticPaths() {
   return getStaticLocalePaths();
@@ -12,44 +22,81 @@ export function getStaticPaths() {
 const { locale } = Astro.params as { locale: Locale };
 const t = useTranslations(locale);
 const tp = useTranslatedPath(locale);
-const projects = await getProjects();
+const work = await getWork(locale);
+
+const kindLabel = (kind: string) => t(`kind.${kind}` as Parameters<typeof t>[0]);
+const kindsText = (kinds: string[]) => kinds.map(kindLabel).join(' · ');
+const thumbnail = (product: WorkProduct) => {
+  const src = productThumbnail(product);
+  return src ? { src, alt: product.name } : undefined;
+};
+
+const allProjects = work.flatMap((e) => e.products.flatMap((p) => p.projects));
+const filterOptions = [
+  { value: ALL_KINDS, label: t('projects.all'), count: allProjects.length, pressed: true },
+  ...kindCounts(allProjects).map(({ kind, count }) => ({ value: kind, label: kindLabel(kind), count })),
+];
 ---
 
 <BaseLayout title={t('meta.projects.title')} description={t('meta.projects.description')} lang={locale} currentPath="/projects">
-  <section class="mx-auto max-w-[720px] px-6 pb-[120px] pt-[56px]">
-    <h1 class="mb-[30px] text-[44px] font-bold tracking-tight text-white">
+  <section class="mx-auto max-w-[1064px] px-6 pb-[120px] pt-[56px]">
+    <h1 class="mb-[14px] text-[44px] font-bold leading-[1.1] tracking-tight text-white max-[820px]:text-[36px]">
       {t('projects.title')}
     </h1>
-    <ul class="m-0 flex list-none flex-col gap-4 p-0">
+    <p class="mb-[30px] max-w-[560px] text-base leading-[1.7] text-[var(--text-body)]">{t('projects.intro')}</p>
+    <FilterChips label={t('projects.filterLabel')} options={filterOptions} className="mb-16" />
+    <div class="flex flex-col gap-[88px]">
       {
-        projects.map((project) => (
-          <li>
-            <Card
-              as="a"
-              tone="dark"
-              interactive
-              href={tp(`/projects/${project.slug}`)}
-              className="flex flex-col items-start justify-between gap-4 px-6 py-[22px] sm:flex-row"
-            >
-              <div class="min-w-0">
-                <span class="text-[17px] font-semibold text-[var(--text-heading)]">{project.name}</span>
-                {project.technologies?.length > 0 && (
-                  <div class="mt-3 flex flex-wrap gap-1.5">
-                    {project.technologies.map((tech) => (
-                      <Badge tone="glass" pill={false}>
-                        {tech}
-                      </Badge>
-                    ))}
-                  </div>
-                )}
-              </div>
-              <span class="mt-0.5 shrink-0 self-end whitespace-nowrap text-[14px] font-semibold text-[var(--accent-birch-500)] sm:self-auto">
-                {t('projects.view')} →
-              </span>
-            </Card>
-          </li>
+        work.map((experience) => (
+          <WorkChapter
+            data-work-chapter
+            company={experience.company}
+            role={experience.role}
+            period={formatPeriod(experience.startDate, experience.endDate, locale, t('projects.present'))}
+            summary={renderBlocks(experience.summary).join(' ')}
+          >
+            {experience.products.map((product) =>
+              hasProductPage(product) ? (
+                <ProductPanel
+                  data-work-product
+                  name={product.name}
+                  client={product.client}
+                  clientLabel={t('projects.client')}
+                  tagline={product.tagline}
+                  thumbnail={thumbnail(product)}
+                  href={tp(`/products/${product.slug}`)}
+                  viewLabel={t('projects.viewProduct').replace('{product}', product.name)}
+                  viewText={`${t('projects.view')} →`}
+                >
+                  {product.projects.map((project) => (
+                    <ProjectRow
+                      data-kinds={project.kinds.join(' ')}
+                      name={project.name}
+                      href={tp(`/projects/${project.slug}`)}
+                      stack={stackPreview(project.technologies)}
+                      kinds={kindsText(project.kinds)}
+                    />
+                  ))}
+                </ProductPanel>
+              ) : (
+                <ProductRow
+                  data-work-product
+                  data-kinds={product.projects[0].kinds.join(' ')}
+                  name={product.name}
+                  client={product.client}
+                  clientLabel={t('projects.client')}
+                  tagline={product.tagline ?? product.projects[0].tagline}
+                  thumbnail={thumbnail(product)}
+                  href={tp(`/projects/${product.projects[0].slug}`)}
+                  stack={stackPreview(product.projects[0].technologies)}
+                  kinds={kindsText(product.projects[0].kinds)}
+                />
+              ),
+            )}
+          </WorkChapter>
         ))
       }
-    </ul>
+    </div>
   </section>
+  <KindFilter client:idle />
 </BaseLayout>
