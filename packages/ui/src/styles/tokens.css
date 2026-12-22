@@ -290,6 +290,14 @@
   --shadow-glow-primary: 0 0 34px rgba(48, 103, 246, 0.18);
   --shadow-glow-monogram: 0 0 28px rgba(48, 103, 246, 0.45);
   --shadow-glow-monogram-sm: 0 0 20px rgba(48, 103, 246, 0.4);
+
+  /* Work pages (projects index, product and project pages) */
+  --surface-panel: rgba(14, 23, 51, 0.72);
+  --surface-row-hover: rgba(48, 103, 246, 0.1);
+  --surface-chip-pressed: var(--surface-btn-accent-hover);
+  --border-chip-pressed: var(--mf-silver-birch);
+  --border-current: var(--mf-berry-600);
+  --text-kind: var(--accent-birch-300);
 }
 
 ::selection {
