@@ -70,7 +70,7 @@ function ProductEditPage() {
   const patchDraft = usePatchDraft<Product>();
   const publish = usePublish();
   const discard = useDiscard();
-  const { relations, projects } = useWorkRelations();
+  const { relations, projects, isLoading: relationsLoading } = useWorkRelations();
   const ownerId = isNew ? undefined : toPublishedId(id);
   const experience = ownerId ? relations.experienceByProduct.get(ownerId) : undefined;
   const [uploadedAsset, setUploadedAsset] = useState<SanityImage['asset'] | undefined>();
@@ -183,6 +183,7 @@ function ProductEditPage() {
                 all={projects}
                 getLabel={(project) => project.name}
                 addPlaceholder="Add a project"
+                loading={relationsLoading}
               />
             )}
           />
