@@ -59,3 +59,7 @@ export function availableChildren<T extends { _id: string }>(
     return !owner || owner.id === ownerId;
   });
 }
+
+export function countExisting(links: WeakReference[] | undefined, existingIds: Set<string>): number {
+  return (links ?? []).filter((link) => existingIds.has(link._ref)).length;
+}

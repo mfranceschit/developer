@@ -2,6 +2,8 @@ import { Button, Card, Table } from '@mfranceschit/ui';
 import { createFileRoute, type SearchSchemaInput, useNavigate } from '@tanstack/react-router';
 import { StatusFilter } from '@/features/work/StatusFilter';
 import { type ExperienceRow, useWorkRelations } from '@/features/work/useWorkRelations';
+import { toPublishedId } from '@/shared/lib/ids';
+import { countExisting } from '@/shared/lib/workRelations';
 import {
   type ExperienceListSearch,
   experienceListSearchSchema,
@@ -29,7 +31,8 @@ function period(row: ExperienceRow): string {
 function ExperienceListPage() {
   const search = Route.useSearch();
   const navigate = useNavigate({ from: Route.fullPath });
-  const { experiences: rows, isLoading } = useWorkRelations();
+  const { experiences: rows, products, isLoading } = useWorkRelations();
+  const productIds = new Set(products.map((p) => toPublishedId(p._id)));
   const published = rows.filter((r) => r._status === 'published').length;
   const visible = filterExperiences(rows, search);
 
@@ -73,7 +76,7 @@ function ExperienceListPage() {
             { header: 'Company', render: (row) => row.company },
             { header: 'Role', render: (row) => row.role?.en ?? '' },
             { header: 'Period', render: period },
-            { header: 'Products', align: 'right', render: (row) => row.products?.length ?? 0 },
+            { header: 'Products', align: 'right', render: (row) => countExisting(row.products, productIds) },
             {
               header: 'Status',
               align: 'right',

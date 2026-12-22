@@ -3,6 +3,7 @@ import { createFileRoute, type SearchSchemaInput, useNavigate } from '@tanstack/
 import { StatusFilter } from '@/features/work/StatusFilter';
 import { type ProductRow, useWorkRelations } from '@/features/work/useWorkRelations';
 import { toPublishedId } from '@/shared/lib/ids';
+import { countExisting } from '@/shared/lib/workRelations';
 import {
   filterProducts,
   type ProductListSearch,
@@ -29,7 +30,8 @@ const SORT_OPTIONS = [
 function ProductsListPage() {
   const search = Route.useSearch();
   const navigate = useNavigate({ from: Route.fullPath });
-  const { relations, products: rows, experiences, isLoading } = useWorkRelations();
+  const { relations, projects, products: rows, experiences, isLoading } = useWorkRelations();
+  const projectIds = new Set(projects.map((p) => toPublishedId(p._id)));
   const published = rows.filter((r) => r._status === 'published').length;
   const visible = filterProducts(rows, search, relations, experiences);
 
@@ -93,7 +95,7 @@ function ProductsListPage() {
                 ),
             },
             { header: 'Client', render: (row) => row.client ?? '' },
-            { header: 'Projects', align: 'right', render: (row) => row.projects?.length ?? 0 },
+            { header: 'Projects', align: 'right', render: (row) => countExisting(row.projects, projectIds) },
             {
               header: 'Status',
               align: 'right',
