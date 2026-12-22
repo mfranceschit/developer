@@ -60,6 +60,7 @@ type CommonProps = {
   fullWidth?: boolean;
   children?: ReactNode;
   className?: string;
+  'aria-label'?: string;
   [dataAttr: `data-${string}`]: unknown;
 };
 
