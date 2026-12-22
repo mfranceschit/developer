@@ -345,3 +345,24 @@ describe('productSchema', () => {
     expect(productSchema.parse(product)).toEqual(product);
   });
 });
+
+describe('cleared optional fields', () => {
+  it('accepts an experience with empty company URL and end date', () => {
+    const parsed = experienceSchema.parse({ ...experienceFixture, companyUrl: '', endDate: '' });
+    expect(parsed.endDate).toBe('');
+  });
+
+  it('accepts a product with an empty URL and client', () => {
+    const product = {
+      _id: 'prod-2',
+      _type: 'product',
+      name: 'Printsmart',
+      slug: { _type: 'slug', current: 'printsmart' },
+      client: '',
+      url: '',
+      summary: { en: [], es: [], pt: [] },
+      projects: [],
+    };
+    expect(productSchema.parse(product).url).toBe('');
+  });
+});
