@@ -28,6 +28,8 @@ export type DashboardData = {
   attention: AttentionItem[];
   counts: {
     projects: number;
+    experience: number;
+    products: number;
     certifications: number;
     degrees: number;
     clients: number;
@@ -44,6 +46,8 @@ export type DashboardInput = {
   certifications: Array<Statused<{ name: string }>>;
   degrees: Array<Statused<{ name: { en: string } }>>;
   clients: Array<Statused<{ name: string }>>;
+  experiences?: Array<Statused<object>>;
+  products?: Array<Statused<object>>;
   invoices: Invoice[];
 };
 
@@ -105,6 +109,8 @@ export function buildDashboard(input: DashboardInput): DashboardData {
     attention,
     counts: {
       projects: input.projects.length,
+      experience: input.experiences?.length ?? 0,
+      products: input.products?.length ?? 0,
       certifications: input.certifications.length,
       degrees: input.degrees.length,
       clients: input.clients.length,

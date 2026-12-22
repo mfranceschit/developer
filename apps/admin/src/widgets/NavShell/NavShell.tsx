@@ -3,7 +3,14 @@ import { Link } from '@tanstack/react-router';
 import { type ReactNode, useState } from 'react';
 import { useDashboard } from '@/features/dashboard/queries';
 
-type CountKey = 'projects' | 'certifications' | 'degrees' | 'clients' | 'invoices';
+type CountKey =
+  | 'projects'
+  | 'experience'
+  | 'products'
+  | 'certifications'
+  | 'degrees'
+  | 'clients'
+  | 'invoices';
 
 type NavLink = { to: string; label: string; countKey?: CountKey };
 type NavGroup = { label: string; links: NavLink[] };
@@ -17,7 +24,14 @@ const NAV_GROUPS: NavGroup[] = [
       { to: '/certifications', label: 'Certificates', countKey: 'certifications' },
     ],
   },
-  { label: 'Work', links: [{ to: '/projects', label: 'Projects', countKey: 'projects' }] },
+  {
+    label: 'Work',
+    links: [
+      { to: '/experience', label: 'Experience', countKey: 'experience' },
+      { to: '/products', label: 'Products', countKey: 'products' },
+      { to: '/projects', label: 'Projects', countKey: 'projects' },
+    ],
+  },
   { label: 'Site', links: [{ to: '/about', label: 'About' }] },
   {
     label: 'Billing',

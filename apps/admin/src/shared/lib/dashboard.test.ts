@@ -30,6 +30,8 @@ describe('buildDashboard', () => {
       certifications: [{ _id: 'c1', _status: 'unpublished-changes', name: 'AWS' }],
       degrees: [{ _id: 'd1', _status: 'draft', name: { en: 'BSc CS' } }],
       clients: [{ _id: 'cl1', _status: 'published', name: 'Acme' }],
+      experiences: [{ _id: 'e1', _status: 'published' }],
+      products: [{ _id: 'pr1', _status: 'draft' }],
       invoices: [],
     });
     expect(data.attention).toEqual([
@@ -37,7 +39,15 @@ describe('buildDashboard', () => {
       { id: 'c1', type: 'certification', typeLabel: 'Certificate', name: 'AWS', status: 'unpublished-changes' },
       { id: 'd1', type: 'degree', typeLabel: 'Degree', name: 'BSc CS', status: 'draft' },
     ]);
-    expect(data.counts).toEqual({ projects: 2, certifications: 1, degrees: 1, clients: 1, invoices: 0 });
+    expect(data.counts).toEqual({
+      projects: 2,
+      experience: 1,
+      products: 1,
+      certifications: 1,
+      degrees: 1,
+      clients: 1,
+      invoices: 0,
+    });
   });
 
   it('sums only sent invoices into the outstanding total', () => {

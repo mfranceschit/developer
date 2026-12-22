@@ -8,7 +8,7 @@ import { listInvoices } from './invoices';
 import { getDashboard } from './dashboard';
 
 describe('getDashboard', () => {
-  it('aggregates the four draftable types and invoices', async () => {
+  it('aggregates the draftable types and invoices', async () => {
     vi.mocked(listDocuments).mockImplementation(async (type: string) => {
       if (type === 'project') return [{ _id: 'p1', _status: 'draft', name: 'Marea' }] as never;
       return [] as never;
@@ -22,6 +22,8 @@ describe('getDashboard', () => {
       'certification',
       'degree',
       'client',
+      'experience',
+      'product',
     ]);
     expect(listInvoices).toHaveBeenCalledTimes(1);
     expect(data.attention).toHaveLength(1);
