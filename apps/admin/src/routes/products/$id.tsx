@@ -34,7 +34,7 @@ const formSchema = z.object({
   slug: z.string().min(1, 'Slug is required'),
   client: z.string(),
   url: z.string().url('Must be a valid URL').or(z.literal('')),
-    tagline: taglineFormSchema,
+  tagline: taglineFormSchema,
   imageAlt: z.string(),
   summaryEn: z.custom<PortableTextValue>(),
   summaryEs: z.custom<PortableTextValue>(),
