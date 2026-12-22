@@ -7,6 +7,38 @@ import type { WeakReference } from '@/shared/types';
 
 const MISSING = 'Missing item';
 
+// Holds its own query so that, when it is remounted after an add, the label the combobox writes
+// into its input after selecting lands on the old instance instead of filtering the new one.
+function RefPicker<T extends { _id: string }>({
+  candidates,
+  getLabel,
+  placeholder,
+  onPick,
+}: {
+  candidates: T[];
+  getLabel: (item: T) => string;
+  placeholder: string;
+  onPick: (id: string) => void;
+}) {
+  const [query, setQuery] = useState('');
+  const needle = normalizeSearch(query);
+  const options = candidates.filter((item) => normalizeSearch(getLabel(item)).includes(needle));
+
+  return (
+    <Combobox<T>
+      items={options}
+      itemToString={getLabel}
+      itemToValue={(item) => item._id}
+      value={[]}
+      placeholder={placeholder}
+      onInputValueChange={setQuery}
+      onValueChange={(selected) => {
+        if (selected[0]) onPick(selected[0]);
+      }}
+    />
+  );
+}
+
 export function RefListField<T extends { _id: string }>({
   value,
   onChange,
@@ -14,6 +46,7 @@ export function RefListField<T extends { _id: string }>({
   all,
   getLabel,
   addPlaceholder,
+  loading = false,
 }: {
   value: WeakReference[];
   onChange: (next: WeakReference[]) => void;
@@ -21,16 +54,19 @@ export function RefListField<T extends { _id: string }>({
   all: T[];
   getLabel: (item: T) => string;
   addPlaceholder: string;
+  loading?: boolean;
 }) {
-  const [query, setQuery] = useState('');
   const [pickerKey, setPickerKey] = useState(0);
+
+  if (loading) {
+    return <p className="font-sans text-sm text-[var(--text-muted)]">Loading…</p>;
+  }
+
   const byId = new Map(all.map((item) => [toPublishedId(item._id), item]));
   const labelOf = (link: WeakReference) => {
     const item = byId.get(link._ref);
     return item ? getLabel(item) : MISSING;
   };
-  const needle = normalizeSearch(query);
-  const options = candidates.filter((item) => normalizeSearch(getLabel(item)).includes(needle));
 
   return (
     <OrderedList<WeakReference>
@@ -50,19 +86,13 @@ export function RefListField<T extends { _id: string }>({
       )}
       onChange={onChange}
       footer={
-        <Combobox<T>
+        <RefPicker<T>
           key={pickerKey}
-          items={options}
-          itemToString={getLabel}
-          itemToValue={(item) => item._id}
-          value={[]}
+          candidates={candidates}
+          getLabel={getLabel}
           placeholder={addPlaceholder}
-          onInputValueChange={setQuery}
-          onValueChange={(selected) => {
-            const id = selected[0];
-            if (!id) return;
+          onPick={(id) => {
             onChange([...value, toWeakRef(id)]);
-            setQuery('');
             setPickerKey((key) => key + 1);
           }}
         />
