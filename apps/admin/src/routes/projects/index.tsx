@@ -1,33 +1,48 @@
-import { Badge, type BadgeTone, Button, Card, Table } from '@mfranceschit/ui';
-import { createFileRoute, useNavigate } from '@tanstack/react-router';
-import { useDocumentList } from '@/features/content/queries';
-import type { DocumentStatus, Project } from '@/shared/types';
+import { Badge, Button, Card, Checkbox, Select, Table } from '@mfranceschit/ui';
+import { createFileRoute, type SearchSchemaInput, useNavigate } from '@tanstack/react-router';
+import { StatusFilter } from '@/features/work/StatusFilter';
+import { type ProjectRow, useWorkRelations } from '@/features/work/useWorkRelations';
+import { toPublishedId } from '@/shared/lib/ids';
+import {
+  filterProjects,
+  type ProjectListSearch,
+  projectListSearchSchema,
+  UNASSIGNED,
+} from '@/shared/lib/workFilters';
+import { PROJECT_KIND_LABELS, PROJECT_KINDS } from '@/shared/schemas';
+import { DocumentStatusBadge } from '@/widgets/DocumentStatusBadge/DocumentStatusBadge';
+import { ListFilterBar } from '@/widgets/ListFilterBar/ListFilterBar';
 import { PageHeader } from '@/widgets/PageHeader/PageHeader';
 
 export const Route = createFileRoute('/projects/')({
+  validateSearch: (search: Partial<ProjectListSearch> & SearchSchemaInput) =>
+    projectListSearchSchema.parse(search),
   component: ProjectsListPage,
 });
 
-type ProjectRow = Project & { _status: DocumentStatus };
+type Option = { value: string; label: string };
 
-const STATUS_TONE: Record<DocumentStatus, BadgeTone> = {
-  published: 'blue',
-  draft: 'neutral',
-  'unpublished-changes': 'berry',
-};
-
-const STATUS_LABEL: Record<DocumentStatus, string> = {
-  published: 'Published',
-  draft: 'Draft',
-  'unpublished-changes': 'Changed',
-};
+const SORT_OPTIONS = [
+  { value: 'name', label: 'Name A–Z' },
+  { value: 'updated', label: 'Recently updated' },
+];
 
 function ProjectsListPage() {
-  const { data, isLoading } = useDocumentList<ProjectRow>('project');
-  const navigate = useNavigate();
-  const rows = data ?? [];
+  const search = Route.useSearch();
+  const navigate = useNavigate({ from: Route.fullPath });
+  const { relations, projects: rows, products, isLoading } = useWorkRelations();
   const published = rows.filter((r) => r._status === 'published').length;
   const pending = rows.length - published;
+  const visible = filterProjects(rows, search, relations);
+
+  const setSearch = (patch: Partial<ProjectListSearch>) =>
+    navigate({ search: (prev) => ({ ...prev, ...patch }), replace: true });
+
+  const productOptions: Option[] = [
+    { value: '', label: 'All products' },
+    { value: UNASSIGNED, label: 'Unassigned' },
+    ...products.map((p) => ({ value: toPublishedId(p._id), label: p.name })),
+  ];
 
   if (isLoading) {
     return <p className="font-sans text-sm text-[var(--text-muted)]">Loading…</p>;
@@ -45,18 +60,62 @@ function ProjectsListPage() {
           </Button>
         }
       />
+      <ListFilterBar
+        search={search.q}
+        onSearchChange={(q) => setSearch({ q })}
+        searchPlaceholder="Search name or technology"
+        sort={{
+          value: search.sort,
+          options: SORT_OPTIONS,
+          onChange: (sort) => setSearch({ sort: sort as ProjectListSearch['sort'] }),
+        }}
+      >
+        <Select<Option>
+          className="w-[200px]"
+          items={productOptions}
+          itemToString={(o) => o.label}
+          itemToValue={(o) => o.value}
+          value={[search.product]}
+          onValueChange={(v) => setSearch({ product: v[0] ?? '' })}
+        />
+        <StatusFilter value={search.status} onChange={(status) => setSearch({ status })} />
+      </ListFilterBar>
+      <div className="flex flex-wrap gap-x-5 gap-y-2">
+        {PROJECT_KINDS.map((kind) => (
+          <Checkbox
+            key={kind}
+            label={PROJECT_KIND_LABELS[kind]}
+            checked={search.kinds.includes(kind)}
+            onCheckedChange={(checked) =>
+              setSearch({
+                kinds: checked ? [...search.kinds, kind] : search.kinds.filter((k) => k !== kind),
+              })
+            }
+          />
+        ))}
+      </div>
       <Card padding="0" className="overflow-hidden">
         <Table<ProjectRow>
-          rows={rows}
+          rows={visible}
           getRowKey={(row) => row._id}
           onRowClick={(row) => navigate({ to: '/projects/$id', params: { id: row._id } })}
           columns={[
             { header: 'Name', render: (row) => row.name },
-            { header: 'Technologies', render: (row) => row.technologies.join(', ') },
+            {
+              header: 'Product',
+              render: (row) =>
+                relations.productByProject.get(toPublishedId(row._id))?.name ?? (
+                  <Badge tone="neutral">Unassigned</Badge>
+                ),
+            },
+            {
+              header: 'Kinds',
+              render: (row) => (row.kinds ?? []).map((k) => PROJECT_KIND_LABELS[k]).join(', '),
+            },
             {
               header: 'Status',
               align: 'right',
-              render: (row) => <Badge tone={STATUS_TONE[row._status]}>{STATUS_LABEL[row._status]}</Badge>,
+              render: (row) => <DocumentStatusBadge status={row._status} />,
             },
           ]}
         />

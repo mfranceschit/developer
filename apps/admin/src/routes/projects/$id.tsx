@@ -5,9 +5,6 @@ import {
   FormField,
   ImageUploader,
   Input,
-  RichTextEditor,
-  type RichTextEditorProps,
-  SegmentedControl,
 } from '@mfranceschit/ui';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { createFileRoute, useNavigate } from '@tanstack/react-router';
@@ -21,19 +18,21 @@ import {
   usePatchDraft,
   usePublish,
 } from '@/features/content/queries';
+import { KindsField } from '@/features/work/KindsField';
+import { LocaleRichTextCard, type PortableTextValue } from '@/features/work/LocaleRichTextCard';
+import { useWorkRelations } from '@/features/work/useWorkRelations';
 import { uploadImageAssetFn } from '@/server/functions/upload';
+import { toPublishedId } from '@/shared/lib/ids';
 import { sanityImageUrl } from '@/shared/lib/sanityImage';
+import { projectKindSchema } from '@/shared/schemas';
 import type { DocumentStatus, Project } from '@/shared/types';
 import { EditorLayout } from '@/widgets/EditorLayout/EditorLayout';
+import { PartOfLine } from '@/widgets/PartOfLine/PartOfLine';
 import { PublishingCard } from '@/widgets/PublishingCard/PublishingCard';
 
 export const Route = createFileRoute('/projects/$id')({
   component: ProjectEditPage,
 });
-
-// `RichTextEditor`'s value type, re-derived from its exported props rather than importing
-// `@portabletext/editor` directly (which isn't a direct dependency of this app).
-type PortableTextValue = RichTextEditorProps['value'];
 
 // Form-level shape, distinct from `projectSchema` (shared/schemas.ts): `projectSchema`
 // validates the Sanity document (including `_id`/`_type`), this validates what the user
@@ -46,6 +45,7 @@ const formSchema = z
     repository: z.string().url('Must be a valid URL').optional().or(z.literal('')),
     privateRepository: z.boolean(),
     technologies: z.string(),
+    kinds: z.array(projectKindSchema),
     descriptionEn: z.custom<PortableTextValue>(),
     descriptionEs: z.custom<PortableTextValue>(),
     descriptionPt: z.custom<PortableTextValue>(),
@@ -66,6 +66,7 @@ function toFormValues(project?: Project | null): ProjectFormValues {
     repository: project?.repository ?? '',
     privateRepository: project?.privateRepository ?? false,
     technologies: project?.technologies?.join(', ') ?? '',
+    kinds: project?.kinds ?? [],
     descriptionEn: (project?.description?.en as PortableTextValue | undefined) ?? [],
     descriptionEs: (project?.description?.es as PortableTextValue | undefined) ?? [],
     descriptionPt: (project?.description?.pt as PortableTextValue | undefined) ?? [],
@@ -87,6 +88,9 @@ function ProjectEditPage() {
   const patchDraft = usePatchDraft<Project>();
   const publish = usePublish();
   const discard = useDiscard();
+  const { relations } = useWorkRelations();
+  const product = isNew ? undefined : relations.productByProject.get(toPublishedId(id));
+  const experience = product && relations.experienceByProduct.get(product.id);
   const [uploadedAsset, setUploadedAsset] = useState<Project['image']['asset'] | undefined>(
     undefined,
   );
@@ -102,7 +106,6 @@ function ProjectEditPage() {
   });
 
   const privateRepository = useWatch({ control, name: 'privateRepository' });
-  const [descLocale, setDescLocale] = useState<'en' | 'es' | 'pt'>('en');
   const saving = createDraft.isPending || patchDraft.isPending;
 
   async function onSubmit(values: ProjectFormValues) {
@@ -116,6 +119,7 @@ function ProjectEditPage() {
         .split(',')
         .map((t) => t.trim())
         .filter(Boolean),
+      kinds: values.kinds,
       description: {
         en: values.descriptionEn,
         es: values.descriptionEs,
@@ -172,6 +176,12 @@ function ProjectEditPage() {
       <form className="contents" onSubmit={handleSubmit(onSubmit)}>
         <Card padding="24px" className="flex flex-col gap-4">
           <h2 className="font-sans text-base font-semibold text-[var(--text-strong)]">Details</h2>
+          {!isNew && (
+            <PartOfLine
+              parts={product ? [product.name, experience?.company ?? ''] : null}
+              emptyText="Unassigned"
+            />
+          )}
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <FormField label="Name" required error={errors.name?.message}>
               <Input {...register('name')} />
@@ -201,8 +211,19 @@ function ProjectEditPage() {
               />
             )}
           />
-          <FormField label="Technologies" hint="Comma-separated" error={errors.technologies?.message}>
+          <FormField
+            label="Technologies & tools"
+            hint="Comma-separated"
+            error={errors.technologies?.message}
+          >
             <Input {...register('technologies')} />
+          </FormField>
+          <FormField label="Kinds">
+            <Controller
+              control={control}
+              name="kinds"
+              render={({ field }) => <KindsField value={field.value} onChange={field.onChange} />}
+            />
           </FormField>
         </Card>
 
@@ -226,56 +247,17 @@ function ProjectEditPage() {
           </FormField>
         </Card>
 
-        <Card padding="24px" className="flex flex-col gap-4">
-          <div className="flex items-center justify-between">
-            <h2 className="font-sans text-base font-semibold text-[var(--text-strong)]">
-              Description
-            </h2>
-            <SegmentedControl
-              size="sm"
-              aria-label="Description locale"
-              value={descLocale}
-              onValueChange={setDescLocale}
-              options={[
-                { value: 'en', label: 'EN' },
-                { value: 'es', label: 'ES' },
-                { value: 'pt', label: 'PT' },
-              ]}
-            />
-          </div>
-          {descLocale === 'en' && (
-            <Controller
-              control={control}
-              name="descriptionEn"
-              render={({ field }) => (
-                <RichTextEditor value={field.value} onValueChange={field.onChange} />
-              )}
-            />
-          )}
-          {descLocale === 'es' && (
-            <Controller
-              control={control}
-              name="descriptionEs"
-              render={({ field }) => (
-                <RichTextEditor value={field.value} onValueChange={field.onChange} />
-              )}
-            />
-          )}
-          {descLocale === 'pt' && (
-            <Controller
-              control={control}
-              name="descriptionPt"
-              render={({ field }) => (
-                <RichTextEditor value={field.value} onValueChange={field.onChange} />
-              )}
-            />
-          )}
+        <LocaleRichTextCard
+          title="Description"
+          control={control}
+          names={{ en: 'descriptionEn', es: 'descriptionEs', pt: 'descriptionPt' }}
+        >
           {isNew && (
             <Button type="submit" className="self-start">
               Save draft
             </Button>
           )}
-        </Card>
+        </LocaleRichTextCard>
       </form>
     </EditorLayout>
   );
