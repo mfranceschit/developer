@@ -1,6 +1,8 @@
 import { createClient } from '@sanity/client';
 import groq from 'groq';
 
+import { pruneWork, type RawExperience, type WorkExperience } from '@/lib/work';
+
 // import.meta.env is replaced with void 0 by Vite for non-PUBLIC server vars in SSR chunks;
 // process.env is the correct runtime source for server-only secrets.
 export const sanityClient = createClient({
@@ -27,6 +29,8 @@ export interface ProjectDetail {
   privateRepository?: boolean;
   description: SanityBlock[];
   technologies: string[];
+  kinds: string[];
+  tagline?: string;
 }
 
 export interface SanityBlock {
@@ -85,10 +89,48 @@ export async function getProject(slug: string, locale = 'en'): Promise<ProjectDe
       privateRepository,
       url,
       "description": description[$locale],
-      technologies
+      technologies,
+      "kinds": coalesce(kinds, []),
+      "tagline": coalesce(select(tagline[$locale] != "" => tagline[$locale]), tagline.en)
     }`,
     { slug, locale },
   );
+}
+
+// A missing or empty translation falls back to English; weak references to unpublished
+// documents resolve to null here and pruneWork drops them.
+export async function getWork(locale = 'en'): Promise<WorkExperience[]> {
+  const raw: RawExperience[] = await sanityClient.fetch(
+    groq`*[_type == "experience"] | order(startDate desc){
+      _id,
+      company,
+      startDate,
+      endDate,
+      "role": coalesce(select(role[$locale] != "" => role[$locale]), role.en),
+      "summary": coalesce(select(count(summary[$locale]) > 0 => summary[$locale]), summary.en, []),
+      "products": products[]->{
+        _id,
+        name,
+        "slug": slug.current,
+        client,
+        url,
+        "tagline": coalesce(select(tagline[$locale] != "" => tagline[$locale]), tagline.en),
+        "summary": coalesce(select(count(summary[$locale]) > 0 => summary[$locale]), summary.en, []),
+        "image": image.asset->url,
+        "projects": projects[]->{
+          _id,
+          name,
+          "slug": slug.current,
+          "technologies": coalesce(technologies, []),
+          "kinds": coalesce(kinds, []),
+          "tagline": coalesce(select(tagline[$locale] != "" => tagline[$locale]), tagline.en),
+          "image": image.asset->url
+        }
+      }
+    }`,
+    { locale },
+  );
+  return pruneWork(raw);
 }
 
 export async function getCertifications(locale = 'en'): Promise<Certificate[]> {
