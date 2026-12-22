@@ -62,6 +62,15 @@ export { NumberInput } from './NumberInput/NumberInput';
 export type { OrderedListProps } from './OrderedList/OrderedList';
 export { OrderedList } from './OrderedList/OrderedList';
 
+export type { ProductPanelProps, ProductThumbnail } from './ProductPanel/ProductPanel';
+export { ProductPanel } from './ProductPanel/ProductPanel';
+
+export type { ProductRowProps } from './ProductRow/ProductRow';
+export { ProductRow } from './ProductRow/ProductRow';
+
+export type { ProjectRowProps } from './ProjectRow/ProjectRow';
+export { ProjectRow } from './ProjectRow/ProjectRow';
+
 export type { RichTextEditorProps } from './RichTextEditor/RichTextEditor';
 export { RichTextEditor } from './RichTextEditor/RichTextEditor';
 
@@ -89,3 +98,6 @@ export { createToaster, Toaster } from './Toast/Toast';
 
 export type { TooltipProps } from './Tooltip/Tooltip';
 export { Tooltip } from './Tooltip/Tooltip';
+
+export type { WorkChapterProps } from './WorkChapter/WorkChapter';
+export { WorkChapter } from './WorkChapter/WorkChapter';
