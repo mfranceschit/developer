@@ -1,5 +1,5 @@
 import { draftSanityClient } from './client';
-import { toDraftId, toPublishedId } from './ids';
+import { toDraftId, toPublishedId } from '@/shared/lib/ids';
 
 export async function publishDocument(id: string): Promise<void> {
   const draftId = toDraftId(id);

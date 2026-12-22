@@ -1,6 +1,6 @@
 import type { DocumentStatus } from '@/shared/types';
 import { draftSanityClient } from './client';
-import { toDraftId, toPublishedId } from './ids';
+import { toDraftId, toPublishedId } from '@/shared/lib/ids';
 
 interface RawDoc {
   _id: string;

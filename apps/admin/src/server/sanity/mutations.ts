@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { draftSanityClient } from './client';
-import { toDraftId, toPublishedId } from './ids';
+import { toDraftId, toPublishedId } from '@/shared/lib/ids';
 
 export async function createDraft<T extends Record<string, unknown>>(
   type: string,

@@ -37,20 +37,80 @@ export const sanityImageSchema = z.object({
   alt: z.string(),
 });
 
+export const PROJECT_KINDS = [
+  'code',
+  'infrastructure',
+  'data',
+  'documentation',
+  'process',
+  'teaching',
+] as const;
+
+export const projectKindSchema = z.enum(PROJECT_KINDS);
+
+export const PROJECT_KIND_LABELS: Record<(typeof PROJECT_KINDS)[number], string> = {
+  code: 'Code',
+  infrastructure: 'Infrastructure',
+  data: 'Data',
+  documentation: 'Documentation',
+  process: 'Process',
+  teaching: 'Teaching',
+};
+
+export const weakReferenceSchema = z.object({
+  _type: z.literal('reference'),
+  _ref: z.string().min(1),
+  _weak: z.literal(true),
+  _key: z.string(),
+});
+
+const slugSchema = z.object({
+  _type: z.literal('slug'),
+  current: z.string(),
+});
+
+const isoDateSchema = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
+
+export const highlightSchema = localeStringSchema.extend({ _key: z.string() });
+
+export const experienceSchema = z.object({
+  _id: z.string(),
+  _type: z.literal('experience'),
+  company: z.string().min(1),
+  companyUrl: z.string().url().optional(),
+  logo: sanityImageSchema.optional(),
+  role: localeStringSchema,
+  startDate: isoDateSchema,
+  endDate: isoDateSchema.optional(),
+  summary: localeContentSchema,
+  highlights: z.array(highlightSchema).default([]),
+  products: z.array(weakReferenceSchema).default([]),
+});
+
+export const productSchema = z.object({
+  _id: z.string(),
+  _type: z.literal('product'),
+  name: z.string().min(1),
+  slug: slugSchema,
+  client: z.string().optional(),
+  url: z.string().url().optional(),
+  image: sanityImageSchema.optional(),
+  summary: localeContentSchema,
+  projects: z.array(weakReferenceSchema).default([]),
+});
+
 export const projectSchema = z.object({
   _id: z.string(),
   _type: z.literal('project'),
   name: z.string(),
-  slug: z.object({
-    _type: z.literal('slug'),
-    current: z.string(),
-  }),
+  slug: slugSchema,
   image: sanityImageSchema,
   url: z.string().url(),
   repository: z.string().url().or(z.literal('')),
   privateRepository: z.boolean().optional(),
   description: localeContentSchema,
   technologies: z.array(z.string()),
+  kinds: z.array(projectKindSchema).optional(),
 });
 
 export const certificationSchema = z.object({
