@@ -10,6 +10,9 @@ export { Banner } from './Banner/Banner';
 export type { BreadcrumbItem, BreadcrumbsProps } from './Breadcrumbs/Breadcrumbs';
 export { Breadcrumbs } from './Breadcrumbs/Breadcrumbs';
 
+export type { BuildStep, BuildStepsProps } from './BuildSteps/BuildSteps';
+export { BuildSteps } from './BuildSteps/BuildSteps';
+
 export type { ButtonProps, ButtonSize, ButtonVariant } from './Button/Button';
 export { Button } from './Button/Button';
 
@@ -27,6 +30,9 @@ export { DatePicker } from './DatePicker/DatePicker';
 
 export type { DialogProps } from './Dialog/Dialog';
 export { Dialog } from './Dialog/Dialog';
+
+export type { FactGroup, FactListProps } from './FactList/FactList';
+export { FactList } from './FactList/FactList';
 
 export type { FilterChipOption, FilterChipsProps } from './FilterChips/FilterChips';
 export { FilterChips } from './FilterChips/FilterChips';
@@ -61,6 +67,12 @@ export type { NumberInputProps } from './NumberInput/NumberInput';
 export { NumberInput } from './NumberInput/NumberInput';
 export type { OrderedListProps } from './OrderedList/OrderedList';
 export { OrderedList } from './OrderedList/OrderedList';
+
+export type { PartLink, PartPagerProps } from './PartPager/PartPager';
+export { PartPager } from './PartPager/PartPager';
+
+export type { PartsNavItem, PartsNavProps } from './PartsNav/PartsNav';
+export { PartsNav } from './PartsNav/PartsNav';
 
 export type { ProductPanelProps, ProductThumbnail } from './ProductPanel/ProductPanel';
 export { ProductPanel } from './ProductPanel/ProductPanel';
